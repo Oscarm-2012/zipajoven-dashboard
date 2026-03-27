@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZipaJoven · Diagnóstico 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ── TOKENS ──────────────────────────────────────────── */
+:root {
+  --bg:       #f5f4f0;
+  --surface:  #ffffff;
+  --surface2: #faf9f6;
+  --border:   #e8e5de;
+  --border2:  #d4cfc4;
+
+  --ink:      #1c1b18;
+  --ink2:     #5c5a52;
+  --ink3:     #9c9a90;
+
+  --coral:    #e05a3a;
+  --coral-bg: #fdf1ee;
+  --gold:     #c9930a;
+  --gold-bg:  #fdf8ec;
+  --teal:     #197565;
+  --teal-bg:  #edf5f3;
+  --slate:    #3b5c8c;
+  --slate-bg: #eef2f8;
+  --lilac:    #7c5ab8;
+  --lilac-bg: #f3f0f9;
+
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Fraunces', serif;
+
+  --r: 10px;
+  --r-sm: 6px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 0 0 1px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.55; }
+
+/* ── HEADER ─────────────────────────────────────────── */
+.header {
+  background: var(--ink);
+  padding: 0 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 54px; position: sticky; top: 0; z-index: 200;
+}
+.header-brand { display: flex; align-items: center; gap: 12px; }
+.header-mark {
+  width: 30px; height: 30px; background: var(--coral);
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 16px; color: white; font-weight: 600;
+}
+.header-name { font-family: var(--font-display); font-size: 17px; color: white; font-weight: 600; }
+.header-sep { width: 1px; height: 18px; background: rgba(255,255,255,0.15); }
+.header-meta { font-size: 12px; color: rgba(255,255,255,0.45); letter-spacing: 0.3px; }
+.header-pill {
+  font-size: 11px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6); padding: 4px 12px; border-radius: 20px;
+}
+.header-pill strong { color: rgba(255,255,255,0.9); font-weight: 600; }
+
+/* ── FILTER BAR ─────────────────────────────────────── */
+.filter-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 28px;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  position: sticky; top: 54px; z-index: 100;
+}
+.fg { display: flex; align-items: center; gap: 8px; }
+.fg-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink3); }
+.chips { display: flex; gap: 4px; }
+.chip {
+  padding: 4px 13px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1.5px solid var(--border2); background: transparent; color: var(--ink2);
+  font-family: var(--font-body); transition: all 0.13s;
+}
+.chip:hover { border-color: var(--coral); color: var(--coral); }
+.chip.on { background: var(--coral); border-color: var(--coral); color: white; }
+.filter-count { margin-left: auto; font-size: 12px; color: var(--ink3); }
+.filter-count b { color: var(--coral); font-weight: 600; }
+
+/* ── TAB NAV ────────────────────────────────────────── */
+.tab-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  display: flex; gap: 0;
+  overflow-x: auto;
+}
+.tab {
+  padding: 13px 18px; font-size: 13px; font-weight: 500; color: var(--ink3);
+  cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap;
+  background: none; border-top: none; border-left: none; border-right: none;
+  font-family: var(--font-body); transition: all 0.13s;
+}
+.tab:hover { color: var(--ink); }
+.tab.on { color: var(--coral); border-bottom-color: var(--coral); font-weight: 600; }
+
+/* ── MAIN ───────────────────────────────────────────── */
+.main { padding: 24px 28px; max-width: 1180px; margin: 0 auto; }
+.section { display: none; animation: fadeIn 0.2s ease; }
+.section.on { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── KPI ROW ────────────────────────────────────────── */
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: var(--surface); border-radius: var(--r); padding: 18px 20px;
+  box-shadow: var(--shadow); border: 1px solid var(--border);
+  border-top: 3px solid transparent;
+}
+.kpi.coral { border-top-color: var(--coral); }
+.kpi.gold  { border-top-color: var(--gold); }
+.kpi.teal  { border-top-color: var(--teal); }
+.kpi.slate { border-top-color: var(--slate); }
+.kpi.lilac { border-top-color: var(--lilac); }
+.kpi-val { font-family: var(--font-display); font-size: 32px; line-height: 1; color: var(--ink); margin-bottom: 4px; }
+.kpi-label { font-size: 12px; font-weight: 600; color: var(--ink2); }
+.kpi-note { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+/* ── GRID ───────────────────────────────────────────── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+.g21 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 18px; }
+.g12 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 18px; }
+.full { margin-bottom: 18px; }
+
+/* ── CARDS ──────────────────────────────────────────── */
+.card {
+  background: var(--surface); border-radius: var(--r);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  padding: 20px 22px;
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 14px; line-height: 1.35; }
+.chart-h180 { position: relative; height: 180px; }
+.chart-h220 { position: relative; height: 220px; }
+.chart-h260 { position: relative; height: 260px; }
+.chart-h300 { position: relative; height: 300px; }
+
+/* ── INSIGHT ────────────────────────────────────────── */
+.insight {
+  display: flex; gap: 9px; align-items: flex-start;
+  margin-top: 13px; padding: 10px 12px; border-radius: var(--r-sm);
+  font-size: 12px; line-height: 1.55;
+}
+.insight.find   { background: var(--teal-bg);  color: #135045; }
+.insight.warn   { background: var(--coral-bg); color: #8b2f1e; }
+.insight.read   { background: var(--slate-bg); color: #2c4569; }
+.insight.good   { background: var(--gold-bg);  color: #7a5606; }
+.insight em { font-style: normal; font-weight: 700; }
+.i-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.find .i-dot   { background: var(--teal); }
+.warn .i-dot   { background: var(--coral); }
+.read .i-dot   { background: var(--slate); }
+.good .i-dot   { background: var(--gold); }
+
+/* ── COMPARISON TABLE ───────────────────────────────── */
+.ctable { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+.ctable th {
+  text-align: left; padding: 7px 10px;
+  font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--ink3); border-bottom: 1px solid var(--border);
+}
+.ctable td { padding: 8px 10px; border-bottom: 1px solid #f0ede6; }
+.ctable tr:last-child td { border-bottom: none; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+.tag.neg { background: var(--coral-bg); color: var(--coral); }
+.tag.pos { background: var(--gold-bg);  color: var(--gold); }
+.tag.neu { background: #f0ede6;         color: var(--ink3); }
+
+/* ── PRIORITY LIST ──────────────────────────────────── */
+.plist { margin-top: 6px; }
+.pitem {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid #f0ede6;
+}
+.pitem:last-child { border-bottom: none; }
+.pnum { font-family: var(--font-display); font-size: 22px; color: var(--border2); min-width: 26px; line-height: 1; }
+.pinfo { flex: 1; }
+.pname { font-size: 13px; font-weight: 600; color: var(--ink); }
+.pdesc { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+.pcount { font-family: var(--font-display); font-size: 20px; color: var(--coral); font-weight: 600; min-width: 40px; text-align: right; }
+
+/* ── SECTION TITLE ──────────────────────────────────── */
+.sec-title { font-family: var(--font-display); font-size: 22px; color: var(--ink); margin-bottom: 18px; font-weight: 600; }
+
+/* ── DIVIDER ────────────────────────────────────────── */
+.div { height: 1px; background: var(--border); margin: 4px 0 16px; }
+
+@media (max-width: 780px) {
+  .kpi-row { grid-template-columns: 1fr 1fr; }
+  .g2, .g3, .g21, .g12 { grid-template-columns: 1fr; }
+  .main, .filter-bar, .tab-bar, .header { padding-left: 16px; padding-right: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-mark">Z</div>
+    <span class="header-name">ZipaJoven</span>
+    <div class="header-sep"></div>
+    <span class="header-meta">Diagnóstico de Juventudes · Zipaquirá 2025</span>
+  </div>
+  <div class="header-pill">n = <strong id="hCount">138</strong> · muestra parcial (colegios)</div>
+</header>
+
+<!-- FILTROS -->
+<div class="filter-bar">
+  <div class="fg">
+    <span class="fg-label">Género</span>
+    <div class="chips" id="fGenero">
+      <button class="chip on" data-v="Todos">Todos</button>
+      <button class="chip" data-v="Hombre">Hombres</button>
+      <button class="chip" data-v="Mujer">Mujeres</button>
+      <button class="chip" data-v="Otro/NB">Otro / NB</button>
+    </div>
+  </div>
+  <div class="fg">
+    <span class="fg-label">Zona</span>
+    <div class="chips" id="fZona">
+      <button class="chip on" data-v="Todos">Todos</button>
+      <button class="chip" data-v="Zona urbana">Urbana</button>
+      <button class="chip" data-v="Zona rural">Rural</button>
+      <button class="chip" data-v="Me muevo entre ambas">Mixta</button>
+    </div>
+  </div>
+  <div class="fg">
+    <span class="fg-label">Edad</span>
+    <div class="chips" id="fEdad">
+      <button class="chip on" data-v="Todos">Todos</button>
+      <button class="chip" data-v="14-15">14–15</button>
+      <button class="chip" data-v="16-17">16–17</button>
+      <button class="chip" data-v="18+">18+</button>
+    </div>
+  </div>
+  <div class="filter-count">Mostrando <b id="fCount">138</b> respuestas</div>
+</div>
+
+<!-- TABS -->
+<nav class="tab-bar">
+  <button class="tab on"  onclick="goTab('perfil',this)">Perfil</button>
+  <button class="tab"     onclick="goTab('capacidades',this)">Capacidades</button>
+  <button class="tab"     onclick="goTab('salud',this)">Salud mental</button>
+  <button class="tab"     onclick="goTab('participacion',this)">Participación</button>
+  <button class="tab"     onclick="goTab('seguridad',this)">Seguridad</button>
+  <button class="tab"     onclick="goTab('brechas',this)">Brechas</button>
+  <button class="tab"     onclick="goTab('prioridades',this)">Prioridades</button>
+</nav>
+
+<main class="main">
+
+<!-- ① PERFIL -->
+<section id="s-perfil" class="section on">
+  <div class="kpi-row">
+    <div class="kpi coral"><div class="kpi-val" id="p-n">138</div><div class="kpi-label">Jóvenes encuestados</div><div class="kpi-note">De 144 registros totales</div></div>
+    <div class="kpi gold"><div class="kpi-val" id="p-edad">15.1</div><div class="kpi-label">Edad promedio</div><div class="kpi-note">Rango: 12 a 18 años</div></div>
+    <div class="kpi teal"><div class="kpi-val" id="p-urb">79%</div><div class="kpi-label">Zona urbana</div><div class="kpi-note">13% rural · 8% mixta</div></div>
+    <div class="kpi slate"><div class="kpi-val" id="p-estudia">70%</div><div class="kpi-label">Solo estudia</div><div class="kpi-note">25% estudia y trabaja</div></div>
+  </div>
+  <div class="g3">
+    <div class="card">
+      <div class="card-title">Distribución por género</div>
+      <div class="chart-h180"><canvas id="cGenero"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Grupos de edad</div>
+      <div class="chart-h180"><canvas id="cEdad"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Zona de residencia</div>
+      <div class="chart-h180"><canvas id="cZona"></canvas></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Ocupación principal</div>
+      <div class="chart-h220"><canvas id="cOcup"></canvas></div>
+      <div class="insight find"><div class="i-dot"></div><span><em>Hallazgo:</em> 7 de cada 10 jóvenes solo estudian. La muestra representa juventud en formación, no en inserción laboral.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">¿Te identificas con Zipaquirá como lugar de vida?</div>
+      <div class="chart-h220"><canvas id="cIdent"></canvas></div>
+      <div class="insight warn"><div class="i-dot"></div><span><em>Alerta:</em> Solo el 8% se siente muy identificado. Baja vinculación territorial implica riesgo de migración de talento joven.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ② CAPACIDADES -->
+<section id="s-capacidades" class="section">
+  <div class="kpi-row">
+    <div class="kpi coral"><div class="kpi-val" id="c-maxnom">Salud</div><div class="kpi-label">Mayor restricción</div><div class="kpi-note">Promedio más alto</div></div>
+    <div class="kpi gold"><div class="kpi-val" id="c-saludpct">38%</div><div class="kpi-label">Restricción alta en salud</div><div class="kpi-note">Respondieron Mucho o Totalmente</div></div>
+    <div class="kpi teal"><div class="kpi-val" id="c-labpct">33%</div><div class="kpi-label">Restricción laboral alta</div><div class="kpi-note">Mucho o Totalmente</div></div>
+    <div class="kpi slate"><div class="kpi-val" id="c-global">2.7</div><div class="kpi-label">Restricción promedio global</div><div class="kpi-note">Escala 1 (nada) a 5 (totalmente)</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">¿Cuánto limita cada condición el logro de tus metas? (1 = nada · 5 = totalmente)</div>
+      <div class="chart-h260"><canvas id="cCap"></canvas></div>
+      <div class="insight warn"><div class="i-dot"></div><span><em>Alerta:</em> La salud física y mental es la primera barrera, por encima de los ingresos. El bienestar no es un lujo: es condición para el desarrollo.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Nivel de restricción por salud — distribución</div>
+      <div class="chart-h260"><canvas id="cCapDist"></canvas></div>
+      <div class="insight read"><div class="i-dot"></div><span><em>Lectura:</em> El 38% dice que su salud los limita "mucho" o "totalmente". Esto exige intervención directa, no solo información.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ SALUD MENTAL -->
+<section id="s-salud" class="section">
+  <div class="kpi-row">
+    <div class="kpi coral"><div class="kpi-val" id="sm-frec">23%</div><div class="kpi-label">Malestar frecuente o siempre</div><div class="kpi-note">Últimos 6 meses</div></div>
+    <div class="kpi gold"><div class="kpi-val" id="sm-nec">19%</div><div class="kpi-label">Necesitaría ayuda, no buscó</div><div class="kpi-note">Demanda no atendida</div></div>
+    <div class="kpi teal"><div class="kpi-val" id="sm-aten">14%</div><div class="kpi-label">Buscó y recibió atención</div><div class="kpi-note">Último año</div></div>
+    <div class="kpi slate"><div class="kpi-val" id="sm-psico">35%</div><div class="kpi-label">Ha ido al psicólogo alguna vez</div><div class="kpi-note"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">¿Con qué frecuencia sientes malestar emocional que afecta tu vida diaria?</div>
+      <div class="chart-h220"><canvas id="cMalestar"></canvas></div>
+      <div class="insight warn"><div class="i-dot"></div><span><em>Alerta:</em> 1 de cada 4 jóvenes tiene malestar frecuente o constante. En el colegio, esto afecta el aprendizaje y la convivencia.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">¿Buscaste ayuda psicológica en el último año?</div>
+      <div class="chart-h220"><canvas id="cBusco"></canvas></div>
+      <div class="insight read"><div class="i-dot"></div><span><em>Lectura:</em> El 19% siente que necesitaría ayuda pero no la buscó. La barrera no es solo acceso: también es estigma y desconocimiento.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ④ PARTICIPACIÓN -->
+<section id="s-participacion" class="section">
+  <div class="kpi-row">
+    <div class="kpi coral"><div class="kpi-val" id="pa-nocon">80%</div><div class="kpi-label">No conoce el CMJ ni la Plataforma</div><div class="kpi-note"></div></div>
+    <div class="kpi gold"><div class="kpi-val" id="pa-nousa">73%</div><div class="kpi-label">Nunca usa espacios municipales</div><div class="kpi-note"></div></div>
+    <div class="kpi coral"><div class="kpi-val" id="pa-excl">43%</div><div class="kpi-label">Se siente nada incluido/a</div><div class="kpi-note">En decisiones de su comunidad</div></div>
+    <div class="kpi teal"><div class="kpi-val" id="pa-lat">22%</div><div class="kpi-label">Participaría si hubiera espacio</div><div class="kpi-note">Demanda latente</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">¿Cómo describirías tu posición frente a la participación comunitaria?</div>
+      <div class="chart-h260"><canvas id="cPart"></canvas></div>
+      <div class="insight warn"><div class="i-dot"></div><span><em>Alerta:</em> El problema no es apatía. El 45% no participa por desconfianza o exclusión, no por falta de interés.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">¿Qué tan incluido/a te sientes en las decisiones de tu comunidad?</div>
+      <div class="chart-h260"><canvas id="cIncl"></canvas></div>
+      <div class="insight read"><div class="i-dot"></div><span><em>Lectura:</em> Solo el 10% se siente incluido o muy incluido. Se necesitan mecanismos reales, no solo simbólicos.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ SEGURIDAD -->
+<section id="s-seguridad" class="section">
+  <div class="kpi-row">
+    <div class="kpi coral"><div class="kpi-val" id="seg-top">Pol. insuf.</div><div class="kpi-label">Riesgo más frecuente</div><div class="kpi-note">Mayor puntaje promedio en el barrio</div></div>
+    <div class="kpi gold"><div class="kpi-val" id="seg-spa">21%</div><div class="kpi-label">SPA frecuente o siempre</div><div class="kpi-note">Consumo en el barrio</div></div>
+    <div class="kpi coral"><div class="kpi-val" id="seg-vif">21%</div><div class="kpi-label">Violencia en el hogar</div><div class="kpi-note">Vivida o presenciada, último año</div></div>
+    <div class="kpi teal"><div class="kpi-val" id="seg-ilum">17%</div><div class="kpi-label">Falta iluminación (frecuente)</div><div class="kpi-note"></div></div>
+  </div>
+  <div class="g21">
+    <div class="card">
+      <div class="card-title">Frecuencia de situaciones en el barrio (1 = nunca · 5 = siempre)</div>
+      <div class="chart-h300"><canvas id="cSeg"></canvas></div>
+      <div class="insight find"><div class="i-dot"></div><span><em>Hallazgo:</em> Los dos mayores problemas son presencia policial insuficiente y consumo de SPA. No es crimen organizado: es infraestructura y prevención.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">¿Viviste o presenciaste violencia en tu hogar o pareja?</div>
+      <div class="chart-h180"><canvas id="cVif"></canvas></div>
+      <div class="insight warn" style="margin-top:14px"><div class="i-dot"></div><span><em>Alerta:</em> El 21% reporta violencia familiar en el último año. Para jóvenes de 14–17 años, es un indicador crítico de protección.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑥ BRECHAS -->
+<section id="s-brechas" class="section">
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">Restricciones de capacidad — Hombres vs. Mujeres</div>
+      <div class="chart-h260"><canvas id="cBrechaG"></canvas></div>
+      <div class="insight find"><div class="i-dot"></div><span><em>Hallazgo:</em> La mayor brecha de género está en oportunidades laborales. Las mujeres jóvenes sienten más restricción en este ámbito (+0.30).</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Restricciones de capacidad — Urbano vs. Rural</div>
+      <div class="chart-h260"><canvas id="cBrechaZ"></canvas></div>
+      <div class="insight warn"><div class="i-dot"></div><span><em>Alerta:</em> Los jóvenes rurales tienen más privación en apoyo familiar (+0.57) y salud (+0.35). La política rural no puede ser un calco de la urbana.</span></div>
+    </div>
+  </div>
+  <div class="card full">
+    <div class="card-title">Comparación detallada por grupo</div>
+    <div class="div"></div>
+    <div class="g2" style="margin-bottom:0">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin-bottom:8px">Hombres vs. Mujeres (promedio 1–5)</div>
+        <table class="ctable">
+          <tr><th>Dimensión</th><th>Hombres</th><th>Mujeres</th><th>Diferencia</th></tr>
+          <tr><td>Ingresos</td><td>2.44</td><td>2.52</td><td><span class="tag pos">M +0.08</span></td></tr>
+          <tr><td>Internet / tecnología</td><td>2.74</td><td>2.75</td><td><span class="tag neu">≈ igual</span></td></tr>
+          <tr><td>Apoyo familiar</td><td>2.83</td><td>2.82</td><td><span class="tag neu">≈ igual</span></td></tr>
+          <tr><td>Salud física/mental</td><td>2.92</td><td>2.95</td><td><span class="tag pos">M +0.03</span></td></tr>
+          <tr><td>Oportunidades laborales</td><td>2.62</td><td>2.92</td><td><span class="tag neg">M +0.30 ⚠</span></td></tr>
+        </table>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ink3);margin-bottom:8px">Urbano vs. Rural (promedio 1–5)</div>
+        <table class="ctable">
+          <tr><th>Dimensión</th><th>Urbano</th><th>Rural</th><th>Diferencia</th></tr>
+          <tr><td>Ingresos</td><td>2.49</td><td>2.44</td><td><span class="tag neu">≈ igual</span></td></tr>
+          <tr><td>Internet / tecnología</td><td>2.81</td><td>2.50</td><td><span class="tag neu">U +0.31</span></td></tr>
+          <tr><td>Apoyo familiar</td><td>2.76</td><td>3.33</td><td><span class="tag neg">R +0.57 ⚠</span></td></tr>
+          <tr><td>Salud física/mental</td><td>2.87</td><td>3.22</td><td><span class="tag neg">R +0.35 ⚠</span></td></tr>
+          <tr><td>Oportunidades laborales</td><td>2.76</td><td>2.78</td><td><span class="tag neu">≈ igual</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ⑦ PRIORIDADES -->
+<section id="s-prioridades" class="section">
+  <div class="g21">
+    <div class="card">
+      <div class="card-title">¿Cuáles líneas de política priorizarías? (respuesta múltiple · menciones totales)</div>
+      <div class="chart-h300"><canvas id="cPrior"></canvas></div>
+      <div class="insight read"><div class="i-dot"></div><span><em>Lectura:</em> Salud mental, empleo y emprendimiento forman el top 3. Están conectados: el malestar frena el desempeño laboral, y la falta de empleo agrava el malestar.</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Ranking de prioridades</div>
+      <div class="plist" id="plist"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* ════════════════════════════════════════════════
+   DATOS — 138 registros reales de la encuesta
+════════════════════════════════════════════════ */
+const D=[{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":2,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"nan","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Empleo digno y primer empleo"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":3,"cap_familia":2,"cap_salud":3,"cap_laboral":3,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":2,"seg_ilum":2,"seg_policia":2,"identificacion":"Nada identificado/a","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":3,"cap_salud":3,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":3,"seg_policia":2,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Participación y representación juvenil, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":3,"cap_familia":2,"cap_salud":3,"cap_laboral":3,"malestar":2,"busco_ayuda":"Sí, pero fue muy costosa","fue_psicologo":"No","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":4,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":3,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica"},{"genero":"Hombre","zona":"Me muevo entre ambas","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":2,"cap_familia":2,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":3,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":1,"uso_espacios":"Frecuentemente","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":3,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Participación y representación juvenil, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":3,"cap_familia":2,"cap_salud":2,"cap_laboral":2,"malestar":3,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":1,"cap_salud":1,"cap_laboral":2,"malestar":null,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":2,"seg_vif":1,"seg_acoso":2,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":4,"cap_internet":2,"cap_familia":3,"cap_salud":5,"cap_laboral":3,"malestar":3,"busco_ayuda":"Sí, pero no encontré atención disponible","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":5,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Me muevo entre ambas","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":2,"cap_familia":1,"cap_salud":2,"cap_laboral":2,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":1,"seg_rinas":3,"seg_pandillas":4,"seg_vif":3,"seg_acoso":2,"seg_ilum":5,"seg_policia":5,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":3,"cap_salud":3,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":3,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":5,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":5,"cap_internet":5,"cap_familia":5,"cap_salud":3,"cap_laboral":5,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Frecuentemente","seg_spa":3,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Muy identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Otro/NB","zona":"Me muevo entre ambas","edad_grupo":"14-15","ocupacion":"Trabaja únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":4,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Otra situación","cap_ingresos":3,"cap_internet":3,"cap_familia":4,"cap_salud":5,"cap_laboral":1,"malestar":3,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"nan","lineas":"Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":2,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Participación y representación juvenil"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":3,"cap_salud":3,"cap_laboral":2,"malestar":3,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":2,"seg_ilum":3,"seg_policia":5,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":4,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":3,"uso_espacios":"Frecuentemente","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":2,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":4,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":4,"cap_familia":4,"cap_salud":1,"cap_laboral":3,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":5,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":4,"cap_salud":3,"cap_laboral":3,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":4,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":3,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Me muevo entre ambas","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":5,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":2,"seg_ilum":1,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Busco mi primer empleo","cap_ingresos":2,"cap_internet":5,"cap_familia":2,"cap_salud":3,"cap_laboral":5,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":4,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":3,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":2,"cap_salud":3,"cap_laboral":2,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participa, pero siento que al final solo deciden los adultos","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":1,"seg_vif":3,"seg_acoso":2,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":3,"malestar":null,"busco_ayuda":"nan","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":2,"cap_familia":2,"cap_salud":4,"cap_laboral":2,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":2,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":4,"cap_salud":4,"cap_laboral":3,"malestar":3,"busco_ayuda":"Sí, pero no encontré atención disponible","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":2,"seg_vif":3,"seg_acoso":3,"seg_ilum":4,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":4,"cap_familia":1,"cap_salud":3,"cap_laboral":1,"malestar":3,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":5,"seg_hurtos":2,"seg_rinas":4,"seg_pandillas":3,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"Participo activamente en alguna de ellas","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Frecuentemente","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":2,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":3,"seg_acoso":3,"seg_ilum":3,"seg_policia":3,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":5,"cap_internet":5,"cap_familia":5,"cap_salud":4,"cap_laboral":5,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":2,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Acceso a educación superior y formación técnica, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":2,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":4,"cap_familia":2,"cap_salud":5,"cap_laboral":2,"malestar":4,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":5,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":2,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":2,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Apoyo al emprendimiento juvenil, Participación y representación juvenil"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":2,"seg_ilum":1,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":3,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"nan","lineas":"Apoyo al emprendimiento juvenil"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Busco mi primer empleo","cap_ingresos":4,"cap_internet":3,"cap_familia":3,"cap_salud":5,"cap_laboral":5,"malestar":null,"busco_ayuda":"nan","fue_psicologo":"Sí","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Cultura, deporte y recreación, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":2,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":4,"seg_hurtos":4,"seg_rinas":3,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":5,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":5,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional"},{"genero":"Otro/NB","zona":"Me muevo entre ambas","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":2,"cap_salud":2,"cap_laboral":2,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":1,"seg_acoso":2,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":3,"cap_familia":5,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":2,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":2,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":2,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":4,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":2,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":1,"cap_salud":2,"cap_laboral":2,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":4,"cap_familia":3,"cap_salud":2,"cap_laboral":1,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Frecuentemente","seg_spa":4,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":1,"seg_vif":3,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":4,"cap_familia":3,"cap_salud":2,"cap_laboral":1,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":3,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Seguridad y convivencia en los barrios, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":5,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":5,"seg_hurtos":1,"seg_rinas":3,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":2,"cap_salud":2,"cap_laboral":2,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Cultura, deporte y recreación, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":4,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":5,"seg_hurtos":1,"seg_rinas":3,"seg_pandillas":2,"seg_vif":4,"seg_acoso":1,"seg_ilum":4,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":2,"cap_familia":4,"cap_salud":4,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":3,"cap_salud":2,"cap_laboral":3,"malestar":4,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":2,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":1,"cap_internet":1,"cap_familia":4,"cap_salud":4,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":4,"cap_familia":4,"cap_salud":1,"cap_laboral":3,"malestar":1,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":2,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":3,"cap_salud":3,"cap_laboral":2,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"Participo activamente en alguna de ellas","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":5,"uso_espacios":"Muy frecuentemente","seg_spa":2,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":3,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":2,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":3,"seg_vif":2,"seg_acoso":2,"seg_ilum":4,"seg_policia":4,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":3,"cap_familia":3,"cap_salud":2,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":1,"cap_salud":2,"cap_laboral":1,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":5,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"No","lineas":"Apoyo al emprendimiento juvenil"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":5,"cap_salud":5,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Cultura, deporte y recreación, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Me muevo entre ambas","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":4,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":3,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Seguridad y convivencia en los barrios"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":4,"cap_familia":4,"cap_salud":3,"cap_laboral":4,"malestar":null,"busco_ayuda":"Sí, pero fue muy costosa","fue_psicologo":"Sí","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":2,"seg_vif":3,"seg_acoso":2,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Apoyo al emprendimiento juvenil"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":4,"cap_familia":3,"cap_salud":5,"cap_laboral":3,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":2,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil, Participación y representación juvenil"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":5,"cap_salud":5,"cap_laboral":3,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":4,"cap_familia":1,"cap_salud":3,"cap_laboral":2,"malestar":4,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Me muevo entre ambas","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":1,"cap_familia":4,"cap_salud":3,"cap_laboral":2,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":5,"seg_hurtos":3,"seg_rinas":4,"seg_pandillas":2,"seg_vif":4,"seg_acoso":3,"seg_ilum":3,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":4,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":2,"seg_vif":1,"seg_acoso":3,"seg_ilum":4,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":5,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":4,"cap_familia":4,"cap_salud":3,"cap_laboral":4,"malestar":1,"busco_ayuda":"Sí, pero no encontré atención disponible","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":4,"uso_espacios":"Algunas veces","seg_spa":3,"seg_hurtos":2,"seg_rinas":4,"seg_pandillas":2,"seg_vif":3,"seg_acoso":4,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":1,"cap_familia":1,"cap_salud":2,"cap_laboral":2,"malestar":3,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":5,"uso_espacios":"Nunca","seg_spa":4,"seg_hurtos":4,"seg_rinas":1,"seg_pandillas":2,"seg_vif":3,"seg_acoso":1,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Empleo digno y primer empleo"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":5,"cap_internet":4,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":4,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":5,"seg_rinas":3,"seg_pandillas":1,"seg_vif":4,"seg_acoso":5,"seg_ilum":5,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":5,"cap_familia":5,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":5,"cap_familia":4,"cap_salud":3,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":4,"seg_vif":2,"seg_acoso":2,"seg_ilum":3,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"No","lineas":"Participación y representación juvenil, Cultura, deporte y recreación, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":4,"cap_internet":4,"cap_familia":3,"cap_salud":5,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":3,"uso_espacios":"Nunca","seg_spa":4,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":2,"malestar":3,"busco_ayuda":"Sí, pero no encontré atención disponible","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":4,"cap_familia":5,"cap_salud":4,"cap_laboral":3,"malestar":1,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":3,"cap_familia":3,"cap_salud":4,"cap_laboral":5,"malestar":null,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":4,"seg_pandillas":3,"seg_vif":4,"seg_acoso":3,"seg_ilum":3,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":5,"cap_internet":3,"cap_familia":2,"cap_salud":1,"cap_laboral":4,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Cultura, deporte y recreación, Apoyo a jóvenes rurales"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":2,"cap_familia":2,"cap_salud":3,"cap_laboral":2,"malestar":null,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":2,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":4,"seg_acoso":2,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":2,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":2,"cap_salud":4,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":5,"cap_salud":4,"cap_laboral":2,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Apoyo a jóvenes rurales"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":4,"seg_rinas":4,"seg_pandillas":4,"seg_vif":4,"seg_acoso":4,"seg_ilum":4,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales"},{"genero":"Otro/NB","zona":"Me muevo entre ambas","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":5,"cap_internet":5,"cap_familia":5,"cap_salud":2,"cap_laboral":2,"malestar":1,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":3,"cap_laboral":1,"malestar":3,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Seguridad y convivencia en los barrios"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":2,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":3,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Otra situación","cap_ingresos":5,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo, pero siento que al final solo deciden los adultos","inclusion":3,"uso_espacios":"Frecuentemente","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Me muevo entre ambas","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":2,"cap_salud":2,"cap_laboral":2,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":2,"seg_acoso":2,"seg_ilum":4,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":4,"cap_familia":2,"cap_salud":3,"cap_laboral":3,"malestar":3,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":2,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":1,"seg_rinas":3,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":3,"seg_policia":3,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":1,"cap_familia":5,"cap_salud":3,"cap_laboral":1,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":4,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":5,"cap_familia":5,"cap_salud":3,"cap_laboral":2,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":4,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":2,"cap_familia":1,"cap_salud":1,"cap_laboral":5,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":5,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":1,"seg_ilum":4,"seg_policia":4,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Apoyo a jóvenes rurales"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":3,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":4,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":3,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Apoyo a jóvenes rurales"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":3,"cap_familia":2,"cap_salud":3,"cap_laboral":3,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":2,"seg_acoso":2,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":1,"cap_salud":1,"cap_laboral":3,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":4,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":4,"seg_vif":2,"seg_acoso":1,"seg_ilum":3,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":2,"cap_familia":2,"cap_salud":2,"cap_laboral":2,"malestar":null,"busco_ayuda":"nan","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Muy identificado/a","violencia_hogar":"nan","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":2,"cap_familia":1,"cap_salud":3,"cap_laboral":3,"malestar":2,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":3,"seg_acoso":1,"seg_ilum":5,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Me muevo entre ambas","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":1,"cap_internet":4,"cap_familia":2,"cap_salud":5,"cap_laboral":2,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":5,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":2,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":5,"cap_internet":3,"cap_familia":1,"cap_salud":1,"cap_laboral":5,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":5,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":2,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Otra situación","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":null,"busco_ayuda":"No la he necesitado","fue_psicologo":"No me interesa responder","conoce_cmj":"Participo activamente en alguna de ellas","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":5,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Muy identificado/a","violencia_hogar":"Sí","lineas":"Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":1,"cap_salud":1,"cap_laboral":2,"malestar":null,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":4,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Seguridad y convivencia en los barrios"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":null,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Frecuentemente","seg_spa":5,"seg_hurtos":5,"seg_rinas":5,"seg_pandillas":1,"seg_vif":3,"seg_acoso":5,"seg_ilum":5,"seg_policia":5,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Apoyo al emprendimiento juvenil"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":2,"cap_salud":5,"cap_laboral":1,"malestar":3,"busco_ayuda":"Sí, pero no encontró atención disponible","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":4,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":2,"seg_vif":2,"seg_acoso":2,"seg_ilum":4,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":3,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Seguridad y convivencia en los barrios, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":3,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":1,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":1,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":2,"seg_policia":2,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Apoyo al emprendimiento juvenil"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":3,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":1,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":4,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":3,"seg_policia":3,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":2,"cap_laboral":2,"malestar":3,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Cultura, deporte y recreación, Apoyo a jóvenes rurales"},{"genero":"Otro/NB","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Otra situación","cap_ingresos":3,"cap_internet":4,"cap_familia":5,"cap_salud":4,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":4,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Empleo digno y primer empleo, Acceso a educación superior y formación técnica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"18+","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":4,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":2,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":4,"seg_hurtos":4,"seg_rinas":3,"seg_pandillas":4,"seg_vif":2,"seg_acoso":2,"seg_ilum":4,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Seguridad y convivencia en los barrios, Cultura, deporte y recreación"},{"genero":"Otro/NB","zona":"Zona urbana","edad_grupo":"18+","ocupacion":"Estudia y trabaja","cap_ingresos":4,"cap_internet":4,"cap_familia":3,"cap_salud":5,"cap_laboral":4,"malestar":null,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"Conozco y he participado en alguna actividad","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":2,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":2,"seg_ilum":4,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":4,"cap_familia":5,"cap_salud":5,"cap_laboral":5,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":2,"seg_hurtos":2,"seg_rinas":3,"seg_pandillas":1,"seg_vif":2,"seg_acoso":2,"seg_ilum":1,"seg_policia":4,"identificacion":"Muy identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":2,"cap_internet":3,"cap_familia":3,"cap_salud":3,"cap_laboral":2,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":3,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":4,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":4,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Seguridad y convivencia en los barrios, Cultura, deporte y recreación, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"18+","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":5,"cap_familia":5,"cap_salud":3,"cap_laboral":4,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":3,"uso_espacios":"Algunas veces","seg_spa":5,"seg_hurtos":5,"seg_rinas":5,"seg_pandillas":5,"seg_vif":5,"seg_acoso":2,"seg_ilum":5,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":2,"cap_familia":5,"cap_salud":2,"cap_laboral":3,"malestar":3,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No me interesa responder","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":5,"seg_hurtos":3,"seg_rinas":4,"seg_pandillas":3,"seg_vif":3,"seg_acoso":3,"seg_ilum":5,"seg_policia":5,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":5,"cap_familia":5,"cap_salud":5,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":2,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona rural","edad_grupo":"14-15","ocupacion":"Estudia y trabaja","cap_ingresos":3,"cap_internet":2,"cap_familia":3,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":5,"uso_espacios":"Casi nunca","seg_spa":4,"seg_hurtos":3,"seg_rinas":3,"seg_pandillas":3,"seg_vif":1,"seg_acoso":3,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":5,"cap_familia":5,"cap_salud":4,"cap_laboral":4,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":4,"seg_hurtos":2,"seg_rinas":2,"seg_pandillas":3,"seg_vif":2,"seg_acoso":1,"seg_ilum":2,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Acceso a educación superior y formación técnica"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":4,"cap_salud":4,"cap_laboral":3,"malestar":1,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Casi nunca","seg_spa":4,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":1,"seg_vif":3,"seg_acoso":2,"seg_ilum":2,"seg_policia":4,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Nunca","seg_spa":5,"seg_hurtos":5,"seg_rinas":5,"seg_pandillas":5,"seg_vif":5,"seg_acoso":5,"seg_ilum":5,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Casi nunca","seg_spa":5,"seg_hurtos":5,"seg_rinas":5,"seg_pandillas":5,"seg_vif":3,"seg_acoso":5,"seg_ilum":5,"seg_policia":5,"identificacion":"Normal","violencia_hogar":"Sí","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo"},{"genero":"Hombre","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":4,"cap_familia":5,"cap_salud":4,"cap_laboral":5,"malestar":1,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":1,"cap_internet":5,"cap_familia":5,"cap_salud":4,"cap_laboral":4,"malestar":3,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"No","conoce_cmj":"Conozco alguna pero no he participado","posicion_part":"No participo, pero me gustaría si hubiera espacios reales para jóvenes","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":3,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":3,"cap_internet":3,"cap_familia":2,"cap_salud":3,"cap_laboral":1,"malestar":3,"busco_ayuda":"Sí, y pude recibir atención","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":3,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":2,"seg_rinas":1,"seg_pandillas":3,"seg_vif":1,"seg_acoso":1,"seg_ilum":2,"seg_policia":4,"identificacion":"Normal","violencia_hogar":"Prefiero no responder","lineas":"Salud mental y bienestar emocional"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia y trabaja","cap_ingresos":1,"cap_internet":3,"cap_familia":3,"cap_salud":3,"cap_laboral":3,"malestar":null,"busco_ayuda":"Sí, pero fue muy costosa","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Nunca","seg_spa":1,"seg_hurtos":1,"seg_rinas":1,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":1,"identificacion":"Normal","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Acceso a educación superior y formación técnica, Seguridad y convivencia en los barrios, Participación y representación juvenil, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"14-15","ocupacion":"Estudia únicamente","cap_ingresos":2,"cap_internet":1,"cap_familia":2,"cap_salud":2,"cap_laboral":2,"malestar":4,"busco_ayuda":"No, pero creo que la necesitaría","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"No me interesa ningún tipo de participación formal","inclusion":1,"uso_espacios":"Algunas veces","seg_spa":3,"seg_hurtos":3,"seg_rinas":2,"seg_pandillas":2,"seg_vif":3,"seg_acoso":2,"seg_ilum":3,"seg_policia":3,"identificacion":"Nada identificado/a","violencia_hogar":"No","lineas":"Salud mental y bienestar emocional, Empleo digno y primer empleo, Apoyo al emprendimiento juvenil, Seguridad y convivencia en los barrios, Cultura, deporte y recreación, Apoyo a jóvenes rurales, Vivienda y autonomía económica"},{"genero":"Mujer","zona":"Zona urbana","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":1,"cap_internet":1,"cap_familia":1,"cap_salud":1,"cap_laboral":1,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"No","conoce_cmj":"No conozco ninguna","posicion_part":"No participo porque siento que a los jóvenes no nos escuchan ni representan","inclusion":1,"uso_espacios":"Nunca","seg_spa":2,"seg_hurtos":1,"seg_rinas":2,"seg_pandillas":1,"seg_vif":1,"seg_acoso":1,"seg_ilum":1,"seg_policia":2,"identificacion":"Normal","violencia_hogar":"No","lineas":"Cultura, deporte y recreación"},{"genero":"Hombre","zona":"Me muevo entre ambas","edad_grupo":"16-17","ocupacion":"Estudia únicamente","cap_ingresos":4,"cap_internet":3,"cap_familia":4,"cap_salud":4,"cap_laboral":4,"malestar":2,"busco_ayuda":"No la he necesitado","fue_psicologo":"Sí","conoce_cmj":"No conozco ninguna","posicion_part":"Participo activamente y siento que mi voz influye en las decisiones","inclusion":3,"uso_espacios":"Nunca","seg_spa":3,"seg_hurtos":5,"seg_rinas":3,"seg_pandillas":2,"seg_vif":3,"seg_acoso":1,"seg_ilum":3,"seg_policia":5,"identificacion":"Nada identificado/a","violencia_hogar":"Prefiero no responder","lineas":"Acceso a educación superior y formación técnica"}];
+
+/* ════════════════════════════════════════════════
+   ESTADO & FILTROS
+════════════════════════════════════════════════ */
+const F = { genero:'Todos', zona:'Todos', edad:'Todos' };
+const CH = {};
+
+function filtered() {
+  return D.filter(r =>
+    (F.genero==='Todos' || r.genero===F.genero) &&
+    (F.zona==='Todos'   || r.zona===F.zona)     &&
+    (F.edad==='Todos'   || r.edad_grupo===F.edad)
+  );
+}
+
+function n(d,k,v) { return d.filter(r=>r[k]===v).length; }
+function pct(a,b)  { return b ? Math.round(a/b*100)+'%' : '0%'; }
+function avg(d,k)  { const v=d.map(r=>r[k]).filter(x=>x!=null&&!isNaN(x)); return v.length?(v.reduce((a,b)=>a+b,0)/v.length):0; }
+
+/* ════════════════════════════════════════════════
+   CHART DEFAULTS
+════════════════════════════════════════════════ */
+Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#5c5a52';
+
+const P = { coral:'#e05a3a', gold:'#c9930a', teal:'#197565', slate:'#3b5c8c', lilac:'#7c5ab8',
+            coralL:'#fce8e3', goldL:'#fdf3d0', tealL:'#cce8e2', slateL:'#d0ddf0', lilacL:'#e8e0f7',
+            ink3:'#9c9a90', border:'#e8e5de' };
+const PALETTE = [P.coral,P.teal,P.gold,P.slate,P.lilac,'#b05c3e','#0f6c59','#a07609'];
+
+const TT = {
+  backgroundColor:'#1c1b18', borderColor:'#3a3830', borderWidth:1,
+  titleColor:'#f5f4f0', bodyColor:'#9c9a90', padding:10, cornerRadius:6, displayColors:false
+};
+
+function mk(id, cfg) {
+  if (CH[id]) { CH[id].destroy(); }
+  const c = document.getElementById(id);
+  if (!c) return;
+  CH[id] = new Chart(c, { ...cfg, options: { responsive:true, maintainAspectRatio:false,
+    plugins: { legend:{ display: cfg.legend||false, labels:{ font:{size:11}, boxWidth:10, color:'#5c5a52' } }, tooltip: TT },
+    ...cfg.options }
+  });
+}
+
+function hbar(id, labels, vals, colors, opts={}) {
+  mk(id,{ type:'bar', data:{ labels, datasets:[{ data:vals, backgroundColor:colors||PALETTE, borderRadius:5, borderSkipped:false }] },
+    options:{ indexAxis:'y', plugins:{legend:{display:false}}, scales:{
+      x:{grid:{color:'#f0ede6'}, ticks:{color:P.ink3}},
+      y:{grid:{display:false}, ticks:{color:'#1c1b18',font:{size:12}}} }, ...opts } });
+}
+function vbar(id, labels, vals, colors, opts={}) {
+  mk(id,{ type:'bar', data:{ labels, datasets:[{ data:vals, backgroundColor:colors||PALETTE, borderRadius:5, borderSkipped:false }] },
+    options:{ plugins:{legend:{display:false}}, scales:{
+      x:{grid:{display:false}, ticks:{color:P.ink3}},
+      y:{grid:{color:'#f0ede6'}, ticks:{color:P.ink3}} }, ...opts } });
+}
+function donut(id, labels, vals, opts={}) {
+  mk(id,{ type:'doughnut', legend:true, data:{ labels, datasets:[{ data:vals, backgroundColor:PALETTE, borderWidth:2, borderColor:'#fff' }] },
+    options:{ cutout:'62%', plugins:{ legend:{ display:true, position:'bottom', labels:{ font:{size:11}, boxWidth:10 } } }, ...opts } });
+}
+
+/* ════════════════════════════════════════════════
+   RENDER PRINCIPAL
+════════════════════════════════════════════════ */
+function render() {
+  const d = filtered(), N = d.length;
+
+  document.getElementById('hCount').textContent = N;
+  document.getElementById('fCount').textContent = N;
+
+  /* ── PERFIL ─────────────────────────── */
+  document.getElementById('p-n').textContent = N;
+  const ageMap={'14-15':14.5,'16-17':16.5,'18+':18};
+  const ages = d.map(r=>ageMap[r.edad_grupo]).filter(Boolean);
+  document.getElementById('p-edad').textContent = ages.length ? (ages.reduce((a,b)=>a+b)/ages.length).toFixed(1) : '—';
+  document.getElementById('p-urb').textContent   = pct(n(d,'zona','Zona urbana'),N);
+  document.getElementById('p-estudia').textContent = pct(n(d,'ocupacion','Estudia únicamente'),N);
+
+  donut('cGenero',['Hombre','Mujer','Otro/NB'],['Hombre','Mujer','Otro/NB'].map(v=>n(d,'genero',v)));
+  donut('cEdad',['14–15','16–17','18+'],['14-15','16-17','18+'].map(v=>n(d,'edad_grupo',v)));
+  donut('cZona',['Urbana','Rural','Mixta'],['Zona urbana','Zona rural','Me muevo entre ambas'].map(v=>n(d,'zona',v)));
+
+  const ocupK=['Estudia únicamente','Estudia y trabaja','Busco mi primer empleo','Trabaja únicamente','Otra situación'];
+  hbar('cOcup',['Solo estudia','Estudia y trabaja','Busca empleo','Solo trabaja','Otra'],
+    ocupK.map(k=>n(d,'ocupacion',k)),
+    [P.coral,P.teal,P.gold,P.slate,P.ink3]);
+
+  const identK=['Muy identificado/a','Normal','Nada identificado/a'];
+  vbar('cIdent',['Muy identificado','Normal','Nada identificado'],
+    identK.map(k=>n(d,'identificacion',k)),
+    [P.teal,P.slate,P.coral]);
+
+  /* ── CAPACIDADES ─────────────────────── */
+  const capK=['cap_salud','cap_familia','cap_internet','cap_laboral','cap_ingresos'];
+  const capL=['Salud física/mental','Apoyo familiar','Internet y tecnología','Oportunidades laborales','Ingresos económicos'];
+  const capA = capK.map(k=>parseFloat(avg(d,k).toFixed(2)));
+  const maxI = capA.indexOf(Math.max(...capA));
+  const capShort = ['Salud','Familia','Internet','Laboral','Ingresos'];
+  document.getElementById('c-maxnom').textContent  = capShort[maxI];
+  document.getElementById('c-saludpct').textContent = pct(d.filter(r=>r.cap_salud>=4).length,N);
+  document.getElementById('c-labpct').textContent   = pct(d.filter(r=>r.cap_laboral>=4).length,N);
+  document.getElementById('c-global').textContent   = (capA.reduce((a,b)=>a+b)/capA.length).toFixed(1);
+
+  hbar('cCap', capL, capA, [P.coral,P.gold,P.slate,P.teal,P.lilac],
+    { scales:{ x:{min:0,max:5,grid:{color:'#f0ede6'},ticks:{color:P.ink3}}, y:{grid:{display:false},ticks:{color:'#1c1b18',font:{size:12}}} } });
+
+  const salDist = [1,2,3,4,5].map(v=>d.filter(r=>r.cap_salud===v).length);
+  vbar('cCapDist',['Nada','Poco','En parte','Mucho','Totalmente'], salDist,
+    ['#4caf84','#8ecfb0',P.gold,P.coral,'#9b1c1c']);
+
+  /* ── SALUD MENTAL ─────────────────────── */
+  const mal3 = d.filter(r=>r.malestar!=null&&r.malestar>=3).length;
+  const malN = d.filter(r=>r.malestar!=null).length;
+  document.getElementById('sm-frec').textContent  = pct(mal3,malN);
+  document.getElementById('sm-nec').textContent   = pct(n(d,'busco_ayuda','No, pero creo que la necesitaría'),N);
+  document.getElementById('sm-aten').textContent  = pct(n(d,'busco_ayuda','Sí, y pude recibir atención'),N);
+  document.getElementById('sm-psico').textContent = pct(n(d,'fue_psicologo','Sí'),N);
+
+  const malV = [1,2,3,4].map(v=>d.filter(r=>r.malestar===v).length);
+  vbar('cMalestar',['Nunca','Algunas veces','Frecuentemente','Siempre'], malV,
+    [P.teal,'#6abeac',P.gold,P.coral]);
+
+  const buscoK=[
+    ['No la he necesitado','No la necesitó'],
+    ['No, pero creo que la necesitaría','Necesitaría, no buscó'],
+    ['Sí, y pude recibir atención','Sí, recibió atención'],
+    ['Sí, pero no encontré atención disponible','No encontró atención'],
+    ['Sí, pero fue muy costosa','Fue muy costosa']
+  ];
+  hbar('cBusco', buscoK.map(x=>x[1]), buscoK.map(x=>n(d,'busco_ayuda',x[0])),
+    [P.teal,P.gold,P.slate,P.coral,P.coral]);
+
+  /* ── PARTICIPACIÓN ─────────────────────── */
+  document.getElementById('pa-nocon').textContent = pct(n(d,'conoce_cmj','No conozco ninguna'),N);
+  document.getElementById('pa-nousa').textContent = pct(n(d,'uso_espacios','Nunca'),N);
+  document.getElementById('pa-excl').textContent  = pct(n(d,'inclusion',1),N);
+  document.getElementById('pa-lat').textContent   = pct(n(d,'posicion_part','No participo, pero me gustaría si hubiera espacios reales para jóvenes'),N);
+
+  const posK=[
+    ['No me interesa ningún tipo de participación formal','No me interesa'],
+    ['No participo, pero me gustaría si hubiera espacios reales para jóvenes','Participaría si hubiera espacio'],
+    ['Participo activamente y siento que mi voz influye en las decisiones','Participo activamente'],
+    ['Participo, pero siento que al final solo deciden los adultos','Participo (deciden adultos)'],
+    ['No participo porque siento que a los jóvenes no nos escuchan ni representan','No participamos: no nos escuchan']
+  ];
+  hbar('cPart', posK.map(x=>x[1]), posK.map(x=>n(d,'posicion_part',x[0])),
+    [P.ink3,P.gold,P.teal,P.slate,P.coral]);
+
+  const inclV=[1,2,3,4,5].map(v=>n(d,'inclusion',v));
+  vbar('cIncl',['Nada','Poco','Neutral','Incluido','Muy incluido'], inclV,
+    [P.coral,'#f0816a',P.gold,'#6abeac',P.teal]);
+
+  /* ── SEGURIDAD ─────────────────────── */
+  const segK=['seg_spa','seg_policia','seg_ilum','seg_hurtos','seg_rinas','seg_vif','seg_acoso','seg_pandillas'];
+  const segL=['Consumo de SPA','Presencia policial insuf.','Falta de iluminación','Hurtos y robos','Riñas y conflictos','Violencia intrafamiliar','Acoso a mujeres','Pandillas'];
+  const segA = segK.map(k=>parseFloat(avg(d,k).toFixed(2)));
+  const si = segK.map((k,i)=>({k,l:segL[i],a:segA[i]})).sort((a,b)=>b.a-a.a);
+
+  document.getElementById('seg-top').textContent  = si[0].l.split(' ').slice(0,2).join(' ');
+  document.getElementById('seg-spa').textContent  = pct(d.filter(r=>r.seg_spa>=4).length,N);
+  document.getElementById('seg-vif').textContent  = pct(n(d,'violencia_hogar','Sí'),N);
+  document.getElementById('seg-ilum').textContent = pct(d.filter(r=>r.seg_ilum>=4).length,N);
+
+  hbar('cSeg', si.map(x=>x.l), si.map(x=>x.a),
+    si.map(x=>x.a>=2.3?P.coral:x.a>=1.8?P.gold:P.teal),
+    { scales:{ x:{min:0,max:5,grid:{color:'#f0ede6'},ticks:{color:P.ink3}}, y:{grid:{display:false},ticks:{color:'#1c1b18',font:{size:12}}} } });
+
+  const vifV=['Sí','No','Prefiero no responder'].map(v=>n(d,'violencia_hogar',v));
+  donut('cVif',['Sí','No','Prefiero no responder'], vifV);
+
+  /* ── BRECHAS ─────────────────────── */
+  const bCapK=['cap_ingresos','cap_internet','cap_familia','cap_salud','cap_laboral'];
+  const bCapL=['Ingresos','Internet','Apoyo familiar','Salud','Oport. laborales'];
+  const gH = D.filter(r=>r.genero==='Hombre'&&(F.zona==='Todos'||r.zona===F.zona)&&(F.edad==='Todos'||r.edad_grupo===F.edad));
+  const gM = D.filter(r=>r.genero==='Mujer'&&(F.zona==='Todos'||r.zona===F.zona)&&(F.edad==='Todos'||r.edad_grupo===F.edad));
+  mk('cBrechaG',{ type:'bar', legend:true, data:{ labels:bCapL, datasets:[
+    { label:'Hombres', data:bCapK.map(k=>parseFloat(avg(gH,k).toFixed(2))), backgroundColor:P.slate+'cc', borderRadius:4 },
+    { label:'Mujeres', data:bCapK.map(k=>parseFloat(avg(gM,k).toFixed(2))), backgroundColor:P.coral+'cc', borderRadius:4 }
+  ]}, options:{ indexAxis:'y', plugins:{legend:{display:true,position:'top'}},
+    scales:{ x:{min:0,max:5,grid:{color:'#f0ede6'},ticks:{color:P.ink3}}, y:{grid:{display:false},ticks:{color:'#1c1b18'}} } } });
+
+  const zU = D.filter(r=>r.zona==='Zona urbana'&&(F.genero==='Todos'||r.genero===F.genero)&&(F.edad==='Todos'||r.edad_grupo===F.edad));
+  const zR = D.filter(r=>r.zona==='Zona rural'&&(F.genero==='Todos'||r.genero===F.genero)&&(F.edad==='Todos'||r.edad_grupo===F.edad));
+  mk('cBrechaZ',{ type:'bar', legend:true, data:{ labels:bCapL, datasets:[
+    { label:'Urbana', data:bCapK.map(k=>parseFloat(avg(zU,k).toFixed(2))), backgroundColor:P.slate+'cc', borderRadius:4 },
+    { label:'Rural',  data:bCapK.map(k=>parseFloat(avg(zR,k).toFixed(2))), backgroundColor:P.teal+'cc', borderRadius:4 }
+  ]}, options:{ indexAxis:'y', plugins:{legend:{display:true,position:'top'}},
+    scales:{ x:{min:0,max:5,grid:{color:'#f0ede6'},ticks:{color:P.ink3}}, y:{grid:{display:false},ticks:{color:'#1c1b18'}} } } });
+
+  /* ── PRIORIDADES ─────────────────────── */
+  const lc={};
+  d.forEach(r=>{ if(!r.lineas||r.lineas==='nan')return; r.lineas.split(',').forEach(l=>{const t=l.trim();if(t)lc[t]=(lc[t]||0)+1;}); });
+  const ls=Object.entries(lc).sort((a,b)=>b[1]-a[1]);
+
+  const shortMap={'Salud mental y bienestar emocional':'Salud mental','Empleo digno y primer empleo':'Empleo digno','Apoyo al emprendimiento juvenil':'Emprendimiento','Acceso a educación superior y formación técnica':'Educación superior','Seguridad y convivencia en los barrios':'Seguridad','Cultura, deporte y recreación':'Cultura y deporte','Vivienda y autonomía económica':'Vivienda','Apoyo a jóvenes rurales':'Jóvenes rurales','Participación y representación juvenil':'Participación'};
+  const mx=ls[0]?ls[0][1]:1;
+  const top8=ls.slice(0,8);
+  hbar('cPrior', top8.map(([k])=>shortMap[k]||k.slice(0,22)), top8.map(([,v])=>v),
+    top8.map(([,v])=>v/mx>0.85?P.coral:v/mx>0.6?P.gold:P.slate),
+    { scales:{ x:{grid:{color:'#f0ede6'},ticks:{color:P.ink3}}, y:{grid:{display:false},ticks:{color:'#1c1b18',font:{size:12}}} } });
+
+  const descMap={'Salud mental y bienestar emocional':'Primera barrera de capacidades','Empleo digno y primer empleo':'Alta demanda + brecha de género','Apoyo al emprendimiento juvenil':'Agencia alta, vacío institucional','Acceso a educación superior y formación técnica':'Desconexión formación-mercado','Seguridad y convivencia en los barrios':'SPA + iluminación + policía','Cultura, deporte y recreación':'Espacios subutilizados','Vivienda y autonomía económica':'Alta dependencia familiar','Apoyo a jóvenes rurales':'Mayor privación en bienestar','Participación y representación juvenil':'Desconfianza institucional'};
+  document.getElementById('plist').innerHTML = ls.slice(0,7).map(([k,v],i)=>`
+    <div class="pitem">
+      <div class="pnum">${i+1}</div>
+      <div class="pinfo">
+        <div class="pname">${shortMap[k]||k.slice(0,30)}</div>
+        <div class="pdesc">${descMap[k]||''}</div>
+      </div>
+      <div class="pcount">${v}</div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════════
+   FILTROS — SETUP
+════════════════════════════════════════════════ */
+function setupFilter(id, key) {
+  document.getElementById(id).querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(id).querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on');
+      F[key] = btn.dataset.v;
+      render();
+    });
+  });
+}
+setupFilter('fGenero','genero');
+setupFilter('fZona','zona');
+setupFilter('fEdad','edad');
+
+/* ════════════════════════════════════════════════
+   TABS
+════════════════════════════════════════════════ */
+function goTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('s-'+name).classList.add('on');
+  btn.classList.add('on');
+  render();
+}
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+render();
+</script>
+</body>
+</html>
